@@ -33,6 +33,8 @@ function App() {
 
     const [formatFilter, setFormatFilter] = useState('All')
 
+    const [searchTerm, setSearchTerm] = useState('')
+
     function addBook(bookData) {
         const newBook = {
             id: Date.now(),
@@ -69,12 +71,27 @@ function App() {
         setBookToEdit(null)
     }
 
-    const filteredBooks = formatFilter === 'All'
-    ? books
-    : books.filter(book => book.format === formatFilter)
+    const filteredBooks = books.filter(book => {
+
+        const matchesFormat =
+            formatFilter === 'All' || book.format === formatFilter
+
+        const matchesSearch =
+            book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            book.author.toLowerCase().includes(searchTerm.toLowerCase())
+
+        return matchesFormat && matchesSearch
+    })
 
     return (
         <div>
+            <input
+                type="text"
+                placeholder="Search by title or author..."
+                value={searchTerm}
+                onChange={event => setSearchTerm(event.target.value)}
+            />
+
             <select
                 value={formatFilter}
                 onChange={event => setFormatFilter(event.target.value)}
@@ -84,6 +101,10 @@ function App() {
                 <option value="PDF">PDF</option>
                 <option value="Paper">Paper</option>
             </select>
+
+            {filteredBooks.length === 0 && (
+                <p>No books found.</p>
+            )}
 
             <h1>My Library</h1>
 
