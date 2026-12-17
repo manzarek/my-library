@@ -1,7 +1,11 @@
 
-import { useState } from 'react'
-
-function BookForm({ onAddBook }) {
+import { useState, useEffect } from 'react'
+    function BookForm({
+        onAddBook,
+        onUpdateBook,
+        bookToEdit,
+        onCancelEdit
+    }) {
 
     const [formData, setFormData] = useState({
         title: '',
@@ -9,6 +13,26 @@ function BookForm({ onAddBook }) {
         publisher: '',
         format: 'EPUB'
     })
+
+    useEffect(() => {
+
+        if (bookToEdit) {
+            setFormData({
+                title: bookToEdit.title,
+                author: bookToEdit.author,
+                publisher: bookToEdit.publisher,
+                format: bookToEdit.format
+            })
+        } else {
+            setFormData({
+                title: '',
+                author: '',
+                publisher: '',
+                format: 'EPUB'
+            })
+        }
+
+    }, [bookToEdit])
 
     function handleChange(event) {
         const { name, value } = event.target
@@ -22,14 +46,14 @@ function BookForm({ onAddBook }) {
     function handleSubmit(event) {
         event.preventDefault()
 
-        onAddBook(formData)
-
-        setFormData({
-            title: '',
-            author: '',
-            publisher: '',
-            format: 'EPUB'
-        })
+        if (bookToEdit) {
+            onUpdateBook({
+                ...bookToEdit,
+                ...formData
+            })
+        } else {
+            onAddBook(formData)
+        }
     }
 
     return (
@@ -81,8 +105,14 @@ function BookForm({ onAddBook }) {
             </div>
 
             <button type="submit">
-                Add book
+                {bookToEdit ? 'Save changes' : 'Add book'}
             </button>
+
+            {bookToEdit && (
+                <button type="button" onClick={onCancelEdit}>
+                    Cancel
+                </button>
+            )}
 
         </form>
     )

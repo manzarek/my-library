@@ -31,6 +31,8 @@ function App() {
     ])
     const [bookToEdit, setBookToEdit] = useState(null)
 
+    const [formatFilter, setFormatFilter] = useState('All')
+
     function addBook(bookData) {
         const newBook = {
             id: Date.now(),
@@ -63,18 +65,43 @@ function App() {
         )
     }
 
+    function cancelEdit() {
+        setBookToEdit(null)
+    }
+
+    const filteredBooks = formatFilter === 'All'
+    ? books
+    : books.filter(book => book.format === formatFilter)
+
     return (
         <div>
+            <select
+                value={formatFilter}
+                onChange={event => setFormatFilter(event.target.value)}
+            >
+                <option value="All">All formats</option>
+                <option value="EPUB">EPUB</option>
+                <option value="PDF">PDF</option>
+                <option value="Paper">Paper</option>
+            </select>
+
             <h1>My Library</h1>
 
-            <h2>Add a book</h2>
+            <h2>
+                {bookToEdit ? 'Edit book' : 'Add a book'}
+            </h2>
 
-            <BookForm onAddBook={addBook} />
+            <BookForm
+                onAddBook={addBook}
+                onUpdateBook={updateBook}
+                bookToEdit={bookToEdit}
+                onCancelEdit={cancelEdit}
+            />
 
             {/* Book collection */}
             <h2>My books</h2>
 
-            {books.map(book => (
+            {filteredBooks.map(book => (
                 <BookCard
                     key={book.id}
                     id={book.id}
