@@ -29,6 +29,7 @@ function App() {
             format: 'PDF'
         }
     ])
+    const [bookToEdit, setBookToEdit] = useState(null)
 
     function addBook(bookData) {
         const newBook = {
@@ -37,6 +38,22 @@ function App() {
         }
 
         setBooks(currentBooks => [...currentBooks, newBook])
+    }
+
+    function editBook(book) {
+        setBookToEdit(book)
+    }
+
+    function updateBook(updatedBook) {
+        setBooks(currentBooks =>
+            currentBooks.map(book =>
+                book.id === updatedBook.id
+                    ? updatedBook
+                    : book
+            )
+        )
+
+        setBookToEdit(null)
     }
 
     // Delete a book
@@ -66,6 +83,7 @@ function App() {
                     publisher={book.publisher}
                     format={book.format}
                     onDelete={deleteBook}
+                    onEdit={() => editBook(book)}
                 />
             ))}
 
