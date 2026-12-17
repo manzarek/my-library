@@ -5,9 +5,23 @@ function App() {
         <div>
             <h1>My Library</h1>
 
-            <BookCard />
-            <BookCard />
-            <BookCard />
+            <BookCard
+                title="The Pragmatic Programmer"
+                author="David Thomas"
+                format="EPUB"
+            />
+
+            <BookCard
+                title="Clean Code"
+                author="Robert C. Martin"
+                format="Paper"
+            />
+
+            <BookCard
+                title="Design Patterns"
+                author="Erich Gamma"
+                format="PDF"
+            />
         </div>
     )
 }
