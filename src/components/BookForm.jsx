@@ -1,11 +1,13 @@
 
 import { useState, useEffect } from 'react'
+import useBooks from '../hooks/useBooks'
+
 function BookForm({
-    onAddBook,
     onUpdateBook,
     bookToEdit,
     onCancelEdit
 }) {
+    const { addBook } = useBooks()
 
     const [formData, setFormData] = useState({
         title: '',
@@ -52,7 +54,7 @@ function BookForm({
                 ...formData
             })
         } else {
-            onAddBook(formData)
+            addBook(formData)
         }
     }
 

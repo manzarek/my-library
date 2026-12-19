@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback } from 'react'
 import BookCard from './components/BookCard'
 import BookForm from './components/BookForm'
 import UserContext from './context/UserContext'
+import BooksContext from './context/BooksContext'
 
 function App() {
 
@@ -124,28 +125,31 @@ function App() {
                     {bookToEdit ? 'Edit book' : 'Add a book'}
                 </h2>
 
-                <BookForm
-                    onAddBook={addBook}
-                    onUpdateBook={updateBook}
-                    bookToEdit={bookToEdit}
-                    onCancelEdit={cancelEdit}
-                />
-
-                {/* Book collection */}
-                <h2>My books</h2>
-
-                {filteredBooks.map(book => (
-                    <BookCard
-                        key={book.id}
-                        id={book.id}
-                        title={book.title}
-                        author={book.author}
-                        publisher={book.publisher}
-                        format={book.format}
-                        onDelete={deleteBook}
-                        onEdit={() => editBook(book)}
+                <BooksContext.Provider value={{ addBook, deleteBook }}>
+                    <BookForm
+                        onUpdateBook={updateBook}
+                        bookToEdit={bookToEdit}
+                        onCancelEdit={cancelEdit}
                     />
-                ))}
+
+                    {/* Book collection */}
+                    <h2>My books</h2>
+
+                    {filteredBooks.map(book => (
+                        <BookCard
+                            key={book.id}
+                            id={book.id}
+                            title={book.title}
+                            author={book.author}
+                            publisher={book.publisher}
+                            format={book.format}
+                            onDelete={deleteBook}
+                            onEdit={() => editBook(book)}
+                        />
+                    ))}
+
+                </BooksContext.Provider>
+
 
             </div>
         </UserContext.Provider>

@@ -1,6 +1,6 @@
 import { memo } from 'react'
-import { useContext } from 'react'
-import UserContext from '../context/UserContext'
+import useUser from '../hooks/useUser'
+import useBooks from '../hooks/useBooks'
 
 function BookCard({
     id,
@@ -8,10 +8,10 @@ function BookCard({
     author,
     publisher,
     format,
-    onDelete,
     onEdit
 }) {
-    const user = useContext(UserContext)
+    const user = useUser()
+    const { deleteBook } = useBooks()
 
     return (
         <article>
@@ -20,12 +20,12 @@ function BookCard({
             <p>Publisher: {publisher}</p>
             <p>Format: {format}</p>
             <p>Added by: {user.name}</p>
-            
+
             <button onClick={() => onEdit(id)}>
                 Edit
             </button>
 
-            <button onClick={() => onDelete(id)}>
+            <button onClick={() => deleteBook(id)}>
                 Delete
             </button>
         </article>
