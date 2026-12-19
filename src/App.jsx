@@ -1,9 +1,15 @@
 
-import { useState } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import BookCard from './components/BookCard'
 import BookForm from './components/BookForm'
+import UserContext from './context/UserContext'
 
 function App() {
+
+    const user = {
+        name: 'John',
+        email: 'john@example.com'
+    }
 
     // Initial book collection
     const [books, setBooks] = useState([
@@ -60,82 +66,90 @@ function App() {
         setBookToEdit(null)
     }
 
-    // Delete a book
-    function deleteBook(id) {
+    const deleteBook = useCallback((id) => {
+
         setBooks(currentBooks =>
             currentBooks.filter(book => book.id !== id)
         )
-    }
+
+    }, [])
 
     function cancelEdit() {
         setBookToEdit(null)
     }
 
-    const filteredBooks = books.filter(book => {
+    const filteredBooks = useMemo(() => {
 
-        const matchesFormat =
-            formatFilter === 'All' || book.format === formatFilter
+        return books.filter(book => {
 
-        const matchesSearch =
-            book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            book.author.toLowerCase().includes(searchTerm.toLowerCase())
+            const matchesFormat =
+                formatFilter === 'All' || book.format === formatFilter
 
-        return matchesFormat && matchesSearch
-    })
+            const matchesSearch =
+                book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                book.author.toLowerCase().includes(searchTerm.toLowerCase())
+
+            return matchesFormat && matchesSearch
+        })
+
+    }, [books, formatFilter, searchTerm])
 
     return (
-        <div>
-            <input
-                type="text"
-                placeholder="Search by title or author..."
-                value={searchTerm}
-                onChange={event => setSearchTerm(event.target.value)}
-            />
-
-            <select
-                value={formatFilter}
-                onChange={event => setFormatFilter(event.target.value)}
-            >
-                <option value="All">All formats</option>
-                <option value="EPUB">EPUB</option>
-                <option value="PDF">PDF</option>
-                <option value="Paper">Paper</option>
-            </select>
-
-            {filteredBooks.length === 0 && (
-                <p>No books found.</p>
-            )}
-
-            <h1>My Library</h1>
-
-            <h2>
-                {bookToEdit ? 'Edit book' : 'Add a book'}
-            </h2>
-
-            <BookForm
-                onAddBook={addBook}
-                onUpdateBook={updateBook}
-                bookToEdit={bookToEdit}
-                onCancelEdit={cancelEdit}
-            />
-
-            {/* Book collection */}
-            <h2>My books</h2>
-
-            {filteredBooks.map(book => (
-                <BookCard
-                    key={book.id}
-                    id={book.id}
-                    title={book.title}
-                    author={book.author}
-                    publisher={book.publisher}
-                    format={book.format}
-                    onDelete={deleteBook}
-                    onEdit={() => editBook(book)}
+        <UserContext.Provider value={user}>
+            <div>
+                <input
+                    type="text"
+                    placeholder="Search by title or author..."
+                    value={searchTerm}
+                    onChange={event => setSearchTerm(event.target.value)}
                 />
-            ))}
 
-        </div>
+                <select
+                    value={formatFilter}
+                    onChange={event => setFormatFilter(event.target.value)}
+                >
+                    <option value="All">All formats</option>
+                    <option value="EPUB">EPUB</option>
+                    <option value="PDF">PDF</option>
+                    <option value="Paper">Paper</option>
+                </select>
+
+                {filteredBooks.length === 0 && (
+                    <p>No books found.</p>
+                )}
+
+                <h1>My Library</h1>
+
+                <h2>
+                    {bookToEdit ? 'Edit book' : 'Add a book'}
+                </h2>
+
+                <BookForm
+                    onAddBook={addBook}
+                    onUpdateBook={updateBook}
+                    bookToEdit={bookToEdit}
+                    onCancelEdit={cancelEdit}
+                />
+
+                {/* Book collection */}
+                <h2>My books</h2>
+
+                {filteredBooks.map(book => (
+                    <BookCard
+                        key={book.id}
+                        id={book.id}
+                        title={book.title}
+                        author={book.author}
+                        publisher={book.publisher}
+                        format={book.format}
+                        onDelete={deleteBook}
+                        onEdit={() => editBook(book)}
+                    />
+                ))}
+
+            </div>
+        </UserContext.Provider>
+
     )
 }
 
